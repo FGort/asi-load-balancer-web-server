@@ -1,0 +1,14 @@
+upstream backend_web {
+    server 192.168.1.11:80 max_fails=3 fail_timeout=10s;
+    server 192.168.1.12:80 max_fails=3 fail_timeout=10s;
+}
+server {
+    listen 80;
+    server_name misitio.lan;
+    location / {
+        proxy_pass http://backend_web;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_next_upstream error timeout http_500 http_502 http_503 http_504;
+    }
+}
